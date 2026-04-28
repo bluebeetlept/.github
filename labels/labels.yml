@@ -1,0 +1,35 @@
+- name: "changelog:added"
+  color: "28A745"   # bright green
+  description: "New feature or addition"
+
+- name: "changelog:changed"
+  color: "7B61FF"   # vivid violet
+  description: "Changes in existing functionality"
+
+- name: "changelog:deprecated"
+  color: "808080"   # neutral grey
+  description: "Soon-to-be removed features"
+
+- name: "changelog:fixed"
+  color: "FF4D4D"   # bright red
+  description: "Bug fixes"
+
+- name: "changelog:internal"
+  color: "C678DD"   # bright orchid
+  description: "Internal changes (non-user-facing)"
+
+- name: "changelog:removed"
+  color: "D2691E"   # chocolate brown (richer tone)
+  description: "Removed features"
+
+- name: "changelog:security"
+  color: "FFC107"   # bright amber
+  description: "Security-related changes"
+
+- name: "changelog:dependencies"
+  color: "1E90FF"   # dodger blue
+  description: "Dependency updates and changes"
+
+- name: "do not merge"
+  color: "FF1744"   # intense red
+  description: "Pull requests that should not be merged yet"

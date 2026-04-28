@@ -1,0 +1,51 @@
+name: Sync labels on all repositories
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 3 * * 0"
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  get-repos:
+    runs-on: blacksmith-2vcpu-ubuntu-2404
+    outputs:
+      repos: ${{ steps.list.outputs.repos }}
+    steps:
+      - name: List all repos in org (excluding some)
+        id: list
+        run: |
+          # Repositories we want to skip
+          exclude=()
+
+          # Retrieve all the available repositories
+          all=$(gh repo list bluebeetlept --json name --jq '.[].name')
+
+          # Filter out the excluded repositories
+          repos=$(echo "$all" | grep -v -x -F -f <(printf "%s\n" "${exclude[@]}") | jq -R . | jq -s -c .)
+
+          echo "repos=$repos" >> $GITHUB_OUTPUT
+        env:
+          GH_TOKEN: ${{ secrets.BLUEBEETLE_BOT_PAT }}
+
+  sync:
+    needs: get-repos
+    runs-on: blacksmith-2vcpu-ubuntu-2404
+    strategy:
+      fail-fast: false
+      matrix:
+        repo: ${{ fromJson(needs.get-repos.outputs.repos) }}
+    steps:
+      - name: Checkout .github repo
+        uses: actions/checkout@v6
+
+      - name: Syncing labels on ${{ matrix.repo }}
+        uses: micnncim/action-label-syncer@v1
+        with:
+          token: ${{ secrets.BLUEBEETLE_BOT_PAT }}
+          repository: bluebeetlept/${{ matrix.repo }}
+          manifest: labels/labels.yml
+          prune: true
